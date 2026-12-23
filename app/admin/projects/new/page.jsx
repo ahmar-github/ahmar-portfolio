@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 async function createProject(formData) {
   "use server";
+  if (!(await isAdminAuthenticated())) redirect("/login");
   await prisma.project.create({
     data: {
       title: formData.get("title"),
@@ -41,10 +43,7 @@ export default function NewProjectPage() {
         <label className="flex items-center gap-2 text-sm text-slate-300">
           <input type="checkbox" name="featured" /> Featured
         </label>
-        <button
-          type="submit"
-          className="rounded-lg bg-gradient-to-r from-sky-500 to-indigo-600 px-6 py-2 font-semibold text-white"
-        >
+        <button type="submit" className="rounded-lg bg-gradient-to-r from-sky-500 to-indigo-600 px-6 py-2 font-semibold text-white">
           Create Project
         </button>
       </form>
@@ -57,20 +56,9 @@ function Field({ label, name, required, textarea, defaultValue }) {
     <div>
       <label className="mb-1 block text-sm text-slate-400">{label}</label>
       {textarea ? (
-        <textarea
-          name={name}
-          required={required}
-          rows={4}
-          defaultValue={defaultValue}
-          className="w-full rounded-lg border border-sky-400/20 bg-navy-900 px-3 py-2 text-sm text-slate-100"
-        />
+        <textarea name={name} required={required} rows={4} defaultValue={defaultValue} className="w-full rounded-lg border border-sky-400/20 bg-navy-900 px-3 py-2 text-sm text-slate-100" />
       ) : (
-        <input
-          name={name}
-          required={required}
-          defaultValue={defaultValue}
-          className="w-full rounded-lg border border-sky-400/20 bg-navy-900 px-3 py-2 text-sm text-slate-100"
-        />
+        <input name={name} required={required} defaultValue={defaultValue} className="w-full rounded-lg border border-sky-400/20 bg-navy-900 px-3 py-2 text-sm text-slate-100" />
       )}
     </div>
   );

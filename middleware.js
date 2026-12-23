@@ -1,13 +1,12 @@
-﻿import { withAuth } from "next-auth/middleware";
+import { NextResponse } from "next/server";
 
-const secret = (process.env.NEXTAUTH_SECRET || "ahmar_portfolio_secret_key_2026_super_secure")
-  .trim()
-  .replace(/^['"]|['"]$/g, "");
-
-export default withAuth({
-  secret,
-  pages: { signIn: "/login" },
-});
+export function middleware(request) {
+  const token = request.cookies.get("admin_auth")?.value;
+  if (request.nextUrl.pathname.startsWith("/admin") && token !== "ahmar_admin_session_ok_v5") {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+  return NextResponse.next();
+}
 
 export const config = {
   matcher: ["/admin/:path*"],
